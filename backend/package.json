@@ -4,9 +4,9 @@
   "description": "E-Commerce Customer Analytics API with Node, Express, and MongoDB",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "seed": "node utils/seed.js"
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "seed": "node src/utils/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
