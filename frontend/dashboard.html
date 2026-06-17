@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Customer Analytics</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fa-solid fa-chart-pie"></i></div>
+        <div>
+          <span>Analytics</span>
+          <small>Admin Portal</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <a href="#" class="nav-item active" onclick="showSection('dashboard')">
+          <i class="fa-solid fa-house nav-icon"></i> Overview
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('customers')">
+          <i class="fa-solid fa-users nav-icon"></i> Customers
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('analytics')">
+          <i class="fa-solid fa-chart-line nav-icon"></i> Deep Analytics
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="userInitial">A</div>
+          <div>
+            <div class="user-name" id="userName">Admin User</div>
+            <div class="user-role" id="userEmail">admin@example.com</div>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="page-header">
+        <div class="page-title">
+          <h2 id="pageTitle">Dashboard Overview</h2>
+          <p id="pageSubtitle">Real-time metrics and customer statistics</p>
+        </div>
+      </div>
+
+      <!-- Section: Dashboard Overview -->
+      <section id="sec-dashboard" class="content-section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+              <span class="stat-badge">Total</span>
+            </div>
+            <div class="stat-value" id="statTotalCustomers">-</div>
+            <div class="stat-label">Total Customers</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+              <span class="stat-badge">Average</span>
+            </div>
+            <div class="stat-value" id="statAvgLTV">-</div>
+            <div class="stat-label">Avg Lifetime Value</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon red"><i class="fa-solid fa-user-xmark"></i></div>
+              <span class="stat-badge down">Risk</span>
+            </div>
+            <div class="stat-value" id="statAvgAge">-</div>
+            <div class="stat-label">Average Age</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon cyan"><i class="fa-solid fa-earth-americas"></i></div>
+              <span class="stat-badge">Global</span>
+            </div>
+            <div class="stat-value" id="statTopCountry">-</div>
+            <div class="stat-label">Top Country</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Customer Distribution by Country</div>
+                <div class="chart-subtitle">Top 5 countries based on total users</div>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="countryChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Churn Status</div>
+                <div class="chart-subtitle">Active vs Churned Customers</div>
+              </div>
+            </div>
+            <div class="chart-wrapper" style="display: flex; justify-content: center;">
+              <canvas id="churnChart" style="max-height: 260px; max-width: 260px;"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Customers List -->
+      <section id="sec-customers" class="content-section" style="display: none;">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">Customer Directory</div>
+            <div class="table-actions">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="searchInput" placeholder="Search customers..." onkeyup="handleSearch(event)">
+              </div>
+              <select class="filter-select" id="filterStatus" onchange="loadCustomers()">
+                <option value="">All Status</option>
+                <option value="Active">Active</option>
+                <option value="Churned">Churned</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Country</th>
+                  <th>Gender</th>
+                  <th>Age</th>
+                  <th>LTV ($)</th>
+                  <th>Purchases</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="customersTableBody">
+                <tr><td colspan="7" style="text-align: center;">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <div class="pagination-info" id="paginationInfo">Showing 1 to 10 of 0 entries</div>
+            <div class="pagination-controls">
+              <button class="page-btn" id="btnPrev" onclick="changePage(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+              <button class="page-btn active" id="btnCurrentPage">1</button>
+              <button class="page-btn" id="btnNext" onclick="changePage(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Deep Analytics -->
+      <section id="sec-analytics" class="content-section" style="display: none;">
+        <div class="analytics-grid">
+          <div class="analytics-card wide">
+             <div class="chart-header">
+                <div>
+                  <div class="chart-title">Retention by Membership Tier</div>
+                  <div class="chart-subtitle">Analyzing how different tiers perform in retention</div>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="retentionChart"></canvas>
+              </div>
+          </div>
+          
+          <div class="analytics-card">
+             <div class="chart-header">
+                <div>
+                  <div class="chart-title">Country Analysis (LTV)</div>
+                  <div class="chart-subtitle">Average LTV by region</div>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="countryLtvChart"></canvas>
+              </div>
+          </div>
+
+          <div class="analytics-card">
+             <div class="chart-header">
+                <div>
+                  <div class="chart-title">Session vs Abandonment</div>
+                  <div class="chart-subtitle">Avg Sessions & Cart Abandonment</div>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="sessionChart"></canvas>
+              </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
